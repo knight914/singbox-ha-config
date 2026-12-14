@@ -110,14 +110,18 @@ curl -s -o /dev/null -w 'google %{http_code} %{time_total}\n' -x http://127.0.0.
 curl -s -H "Authorization: Bearer $CLASH_SECRET" http://127.0.0.1:20123/proxies | jq '.proxies[] | select(.now != null) | {name, now}'
 ```
 
-## 已知告警
+## 远程规则集下载通道（已迁移到 http_client）
 
-```
-WARN legacy `download_detour` remote rule-set option is deprecated in sing-box 1.14.0,
-     will be removed in sing-box 1.16.0
+1.14 起 `rule_set[].download_detour` 弃用、1.16 移除。本仓库配置已改为新写法，启动日志无任何 WARN：
+
+```json
+{
+  "http_clients": [{"tag": "direct-http", "detour": "🎯 全球直连"}],
+  "route": {"default_http_client": "direct-http"}
+}
 ```
 
-1.16 之前需迁移到 `http_client` / `route.default_http_client`。
+`default_http_client` 只接受**字符串 tag**（传内联对象会 `cannot unmarshal object into ... of type string`）；也可以在每个 `rule_set` 上单独写 `"http_client": "direct-http"`。
 
 ## 声明
 

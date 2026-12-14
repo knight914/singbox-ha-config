@@ -103,3 +103,49 @@ pkill -f "sing[-]box run"
 - 面板的 Clash API `PUT /configs?force=true` 返回 204 但不真正换配置，改配置必须重启内核进程。
 - 容器内是 Alpine 3.18（musl），必须拿 `-linux-arm64-musl` 的包，拿 glibc 版会直接 `not found`。
 - 二进制替换用 `mv`（新 inode），运行中的进程不受影响，重启后才生效。
+
+## 附：`download_detour` → `http_client`（1.14 弃用项清理）
+
+换完内核后日志仍有一条：
+
+```
+WARN[0000] legacy `download_detour` remote rule-set option is deprecated in sing-box 1.14.0
+           and will be removed in sing-box 1.16.0.
+```
+
+8 个 remote 规则集原本都写着 `"download_detour": "🎯 全球直连"`（想让它走直连，避开节点抖动）。1.14 的替代写法是 HTTP Client：
+
+```diff
+   "route": {
+     "rule_set": [
+-      {"tag": "GeoSite-CN", "type": "remote", "url": ".../cn.srs", "format": "binary",
+-       "download_detour": "🎯 全球直连"}
++      {"tag": "GeoSite-CN", "type": "remote", "url": ".../cn.srs", "format": "binary"}
+     ],
++    "default_http_client": "direct-http"
+   },
++  "http_clients": [
++    {"tag": "direct-http", "detour": "🎯 全球直连"}
++  ],
+```
+
+实测两个坑：
+
+- `route.default_http_client` **只接受字符串 tag**。写内联对象 `{"detour": "..."}` 会直接失败：
+  `FATAL ... route.default_http_client: json: cannot unmarshal object into Go struct field RouteOptions.route.default_http_client of type string`
+- 也可以不用 `default_http_client`，而是在每个 `rule_set` 上写 `"http_client": "direct-http"`（两种写法 `check` 均通过，本仓库用前者）。
+
+应用与验证：
+
+```sh
+cd /config/data/sing-box
+cp -p config.json config.json.bak-pre-httpclient-20261214
+cat > config.json <<'JSON'
+...（新配置）...
+JSON
+./sing-box check -c config.json -D .
+mv sing-box.log sing-box.log.20261214-before-httpclient   # 清掉旧告警便于确认
+pkill -f "sing[-]box run"
+```
+
+重启后 `sing-box.log` 完全为空（level=warn 下无任何 WARN/ERROR），连通性：baidu 200/0.07s、google 302/3.2s、youtube 200/4.2s、chatgpt 200/1.5s，国内外出口 IP 分流不变。
