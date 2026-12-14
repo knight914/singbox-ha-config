@@ -5,9 +5,9 @@ import json, os, urllib.request, urllib.parse, time
 
 API = "http://127.0.0.1:20123"
 S = os.environ.get("CLASH_SECRET", "CHANGE_ME_CLASH_API_SECRET")
-SG = ["新加坡-优化3", "新加坡-优化-GPT", "新加坡-优化2-GPT"]
-JP = ["日本-优化", "日本-优化2", "日本-优化3"]
-US = ["美国LA-优化-GPT", "美国LA-优化2-GPT"]
+SG = ["节点-09", "节点-07", "节点-08"]
+JP = ["节点-04", "节点-05", "节点-06"]
+US = ["节点-20", "节点-21"]
 UP = SG + JP + US
 GROUPS = {
     "MuseAI": ("https://muse.ai/", SG + JP),
@@ -15,7 +15,7 @@ GROUPS = {
     "AI": ("https://chatgpt.com/", UP),
     "流媒体": ("https://www.netflix.com/", UP),
     "Emby": (None, SG + JP + US),
-    "游戏": (None, ["香港-优化", "香港-优化2", "香港-优化3", "日本-优化", "日本-优化2", "日本-优化3", "台湾-优化2-GPT"]),
+    "游戏": (None, ["节点-10", "节点-11", "节点-12", "节点-04", "节点-05", "节点-06", "节点-18"]),
 }
 GST = "https://www.gstatic.com/generate_204"
 
