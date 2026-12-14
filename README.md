@@ -138,3 +138,19 @@ sha256 798cc2578d0dc756e7f0326dad9c9ec50dcfe9257cbfcda3c2cb09899e66ed06
 
 上游地址：`https://github.com/SagerNet/sing-box/releases/tag/v1.14.9`（Revision `45705f2f`，go1.26.11，CGO enabled）。
 `upstream/fetch-sing-box.sh` 直接走官方地址并校验 sha256，不依赖本仓库 Release。
+
+## 上游源码
+
+官方源码已 fork 到本账号，便于追踪上游改动与自行编译：
+
+- Fork：`https://github.com/knight914/sing-box`（父仓库 `SagerNet/sing-box`，默认分支 `testing`）
+- 上游 release：`https://github.com/SagerNet/sing-box/releases/tag/v1.14.9`
+
+同步上游：
+
+```sh
+git clone https://github.com/knight914/sing-box.git
+cd sing-box
+git remote add upstream https://github.com/SagerNet/sing-box.git
+git fetch upstream && git checkout testing && git merge --ff-only upstream/testing
+```
