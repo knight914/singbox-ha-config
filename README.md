@@ -122,3 +122,15 @@ WARN legacy `download_detour` remote rule-set option is deprecated in sing-box 1
 ## 声明
 
 本仓库只含**脱敏后的配置结构与脚本**，不含任何可用节点凭证。规则集来自公开项目（MetaCubeX/meta-rules-dat、ACL4SSR 系列），其中 `rs/*.json` 为 `sing-box` binary 规则格式（`{"version":3,"rules":[...]}`）。
+
+## 官方内核 Release
+
+本仓库 Release `sing-box-v1.14.9` 挂了一份官方内核原始资产（未修改、未重打包）：
+
+```
+https://github.com/knight914/singbox-ha-config/releases/download/sing-box-v1.14.9/sing-box-1.14.9-linux-arm64-musl.tar.gz
+sha256 798cc2578d0dc756e7f0326dad9c9ec50dcfe9257cbfcda3c2cb09899e66ed06
+```
+
+上游地址：`https://github.com/SagerNet/sing-box/releases/tag/v1.14.9`（Revision `45705f2f`，go1.26.11，CGO enabled）。
+`upstream/fetch-sing-box.sh` 直接走官方地址并校验 sha256，不依赖本仓库 Release。
